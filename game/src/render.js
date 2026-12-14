@@ -315,10 +315,16 @@ function drawPanel(ctx, s, ui) {
     const defender = s.units.find((u) => u.id === f.defenderId);
     ctx.fillStyle = '#3d1420'; rr(ctx, x, y, PANEL.w - 48, 128, 12); ctx.fill();
     ctx.strokeStyle = '#ff4757'; ctx.lineWidth = 2.5; rr(ctx, x, y, PANEL.w - 48, 128, 12); ctx.stroke();
-    text(ctx, `⚔ FORECAST — ${active.name} → ${defender.name}`, x + 16, y + 22, 18, '#ffffff', 'left', 900);
-    text(ctx, `Damage ${f.dmg}${f.kills ? '  💀 KILLS!' : `  (leaves ${defender.hp - f.dmg} HP)`}`, x + 16, y + 50, 19, '#ffd166', 'left', 900);
-    text(ctx, `Hit ${f.hit}% · Crit ${f.crit}% (×1.5)`, x + 16, y + 76, 16, '#dff4ff');
-    text(ctx, f.counterDmg ? `Counter: ${f.counterDmg} dmg at ${f.counterHit}%` : 'No counterattack', x + 16, y + 100, 16, f.counterDmg ? '#ff8fa3' : '#aef29a');
+    if (f.heal) {
+      text(ctx, `✚ MEND — ${active.name} → ${defender.name}`, x + 16, y + 22, 18, '#ffffff', 'left', 900);
+      text(ctx, `Heal ${Math.min(10, defender.maxHp - defender.hp)} HP (to ${Math.min(defender.maxHp, defender.hp + 10)}/${defender.maxHp})`, x + 16, y + 54, 19, '#aef29a', 'left', 900);
+      text(ctx, 'Press ✚ MEND to confirm — this ends the turn.', x + 16, y + 88, 16, '#dff4ff');
+    } else {
+      text(ctx, `⚔ FORECAST — ${active.name} → ${defender.name}`, x + 16, y + 22, 18, '#ffffff', 'left', 900);
+      text(ctx, `Damage ${f.dmg}${f.kills ? '  💀 KILLS!' : `  (leaves ${defender.hp - f.dmg} HP)`}`, x + 16, y + 50, 19, '#ffd166', 'left', 900);
+      text(ctx, `Hit ${f.hit}% · Crit ${f.crit}% (×1.5)`, x + 16, y + 76, 16, '#dff4ff');
+      text(ctx, f.counterDmg ? `Counter: ${f.counterDmg} dmg at ${f.counterHit}%` : 'No counterattack', x + 16, y + 100, 16, f.counterDmg ? '#ff8fa3' : '#aef29a');
+    }
     if (f.reasons.length) text(ctx, f.reasons.join(' · '), x + 16, y + 120, 13, '#9fc6d8');
     y += 142;
   } else if (hovered && hovered.id !== active?.id) {
